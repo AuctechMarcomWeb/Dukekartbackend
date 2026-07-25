@@ -16,7 +16,11 @@ export const getAddresses = async (req, res) => {
 // ── POST /api/address ──────────────────────────────────────────────────────
 export const addAddress = async (req, res) => {
   try {
-    const { fullName, phone, houseNo, street, landmark, area, city, state, pinCode, addressType, isDefault } = req.body;
+    const {
+      fullName, phone, houseNo, street, landmark, area,
+      city, state, pinCode, addressType, isDefault,
+      latitude, longitude,  // GPS coordinates from customer app
+    } = req.body;
 
     if (!fullName || !phone || !city || !state || !pinCode) {
       return res.status(400).json(new apiResponse(400, null, "fullName, phone, city, state, pinCode are required"));
@@ -25,18 +29,26 @@ export const addAddress = async (req, res) => {
     const user = await User.findById(req.user._id);
     if (!user) return res.status(404).json(new apiResponse(404, null, "User not found"));
 
-    // Ensure addresses array exists
     if (!user.addresses) user.addresses = [];
 
-    // If new address is default → unset all others
     if (isDefault) {
       user.addresses.forEach(a => { a.isDefault = false; });
     }
 
-    // First address is always default
     const shouldBeDefault = isDefault || user.addresses.length === 0;
 
-    user.addresses.push({ fullName, phone, houseNo, street, landmark, area, city, state, pinCode, addressType: addressType || 'Home', isDefault: shouldBeDefault });
+    user.addresses.push({
+      fullName, phone,
+      houseNo:   houseNo   || "",
+      street:    street    || "",
+      landmark:  landmark  || "",
+      area:      area      || "",
+      city, state, pinCode,
+      addressType:  addressType || "Home",
+      isDefault:    shouldBeDefault,
+      latitude:     latitude  != null ? Number(latitude)  : null,
+      longitude:    longitude != null ? Number(longitude) : null,
+    });
     await user.save();
 
     return res.status(201).json(new apiResponse(201, user.addresses, "Address added successfully"));
@@ -55,7 +67,7 @@ export const updateAddress = async (req, res) => {
     const addr = user.addresses.id(addressId);
     if (!addr) return res.status(404).json(new apiResponse(404, null, "Address not found"));
 
-    const fields = ["fullName", "phone", "houseNo", "street", "landmark", "area", "city", "state", "pinCode", "addressType"];
+    const fields = ["fullName", "phone", "houseNo", "street", "landmark", "area", "city", "state", "pinCode", "addressType", "latitude", "longitude"];
     fields.forEach(f => { if (req.body[f] !== undefined) addr[f] = req.body[f]; });
 
     if (req.body.isDefault === true) {

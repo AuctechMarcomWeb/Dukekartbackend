@@ -17,6 +17,7 @@ import walletRoutes       from "./router/walletRoutes.js";
 import wishlistRoutes     from "./router/wishlistRoutes.js";
 import reviewRoutes       from "./router/reviewRoutes.js";
 import notificationRoutes from "./router/notificationRoutes.js";
+import storeSettingsRoutes from "./router/storeSettingsRoutes.js";
 import { startCronJobs }  from "./utils/cronJobs.js";
 dotenv.config();
 
@@ -105,6 +106,7 @@ app.use("/api/wallet",        walletRoutes);
 app.use("/api/wishlist",      wishlistRoutes);
 app.use("/api/reviews",       reviewRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/store-settings", storeSettingsRoutes);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
