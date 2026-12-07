@@ -33,11 +33,8 @@ const storeSettingsSchema = new mongoose.Schema(
 
     // GeoJSON Point — store's exact GPS pin
     location: {
-      type: {
-        type:        { type: String, enum: ["Point"], default: "Point" },
-        coordinates: { type: [Number], default: [] }, // [lng, lat]
-      },
-      default: { type: "Point", coordinates: [] },
+      type:        { type: String, enum: ["Point"], default: "Point" },
+      coordinates: { type: [Number], default: [] }, // [lng, lat]
     },
 
     // ── Serviceability ────────────────────────────────────────────────────────

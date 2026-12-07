@@ -158,8 +158,8 @@ const resendOtp = asyncHandler(async (req, res) => {
       return res.status(400).json(new apiResponse(400, null, "User not found"));
     }
 
-    // Generate new OTP
-    const otp = generateOTP();
+    // Generate new OTP (fixed for test number)
+    const otp = phone === "1111111111" ? "123456" : generateOTP();
     const data = await sendWhatsappOTP(phone, otp);
     const otpExpiration = new Date(Date.now() + OTP_EXPIRATION_TIME); // Set expiration time
 
