@@ -1,6 +1,20 @@
 # DukeKart Backend API
 
-REST API server for the DukeKart grocery/e-commerce platform. Built with Node.js, Express, and MongoDB.
+REST API server for the DukeKart grocery/e-commerce platform. Built with Node.js, Express, MongoDB, and **Socket.io for real-time features**.
+
+---
+
+## 🚀 New: Real-Time Communication
+
+✅ **Socket.io integration complete!**  
+✅ Live order updates  
+✅ Real-time notifications  
+✅ Admin dashboard alerts  
+✅ Delivery tracking  
+✅ Support chat  
+
+📖 **[Complete Socket.io Guide →](SOCKET_IO_GUIDE.md)**  
+📋 **[Implementation Summary →](IMPLEMENTATION_SUMMARY.md)**  
 
 ---
 
@@ -11,6 +25,7 @@ REST API server for the DukeKart grocery/e-commerce platform. Built with Node.js
 | Runtime | Node.js (ESM) |
 | Framework | Express v5 |
 | Database | MongoDB + Mongoose |
+| Real-time | Socket.io ✅ |
 | Auth | JWT + bcrypt |
 | File Upload | Multer + Cloudinary |
 | OTP Delivery | WhatsApp (via sendOTP util) |
@@ -27,6 +42,7 @@ Dukekartbackend/
 ├── config/
 │   ├── db.js               # MongoDB connection
 │   ├── cloudinary.js       # Cloudinary setup
+│   ├── firebase.js         # Firebase Admin SDK
 │   └── multerConfig.js     # Multer upload config
 ├── controllers/
 │   ├── authController.js
@@ -58,17 +74,25 @@ Dukekartbackend/
 │   ├── homeSliderRoutes.js
 │   ├── productRoutes.js
 │   └── uploadRoutes.js
+├── socket/                     ✅ NEW
+│   ├── socketServer.js         # Socket.io server
+│   ├── socketEvents.js         # Event constants
+│   └── socketHelpers.js        # Helper functions
 ├── utils/
 │   ├── apiError.js
 │   ├── apiResponse.js
 │   ├── asynchandler.js
+│   ├── cronJobs.js
 │   ├── generateOTP.js
 │   ├── helper.js
 │   ├── sendEmail.js
 │   └── sendOTP.js
 ├── .env
-├── index.js                # Entry point
-└── package.json
+├── .env.example                ✅ NEW
+├── index.js                    # Entry point
+├── package.json
+├── README.md
+└── SOCKET_IO_GUIDE.md          ✅ NEW
 ```
 
 ---

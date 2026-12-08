@@ -6,6 +6,11 @@ import Product from "../../models/Product.modal.js";
 import Coupon from "../../models/Coupon.modal.js";
 import DeliverySlot from "../../models/DeliverySlot.modal.js";
 import { createOrderNotification } from "../notificationController.js";
+import { 
+  notifyNewOrder, 
+  notifyOrderStatusChange,
+  notifyOrderCancellation 
+} from "../../socket/socketHelpers.js";
 
 // ── Notification messages per status ─────────────────────────────────────────
 const STATUS_NOTIFICATIONS = {
@@ -545,6 +550,15 @@ export const createOrder = async (req, res) => {
     if (notifMeta) {
       createOrderNotification(userId, notifMeta.title, notifMeta.msg(orderId), orderId);
     }
+
+    // ── Real-time notification to admins ──────────────────────────────────────
+    notifyNewOrder({
+      orderId: order.orderId,
+      customer: { id: userId, name: order.customerName, phone: order.customerPhone },
+      items: order.items,
+      totalAmount: order.totalAmount,
+      orderStatus: order.orderStatus,
+    });
 
     return success(
       res,
@@ -1088,6 +1102,13 @@ export const updateOrderStatus = async (req, res) => {
     const notifMeta = STATUS_NOTIFICATIONS[status];
     if (notifMeta && order.user) {
       createOrderNotification(order.user, notifMeta.title, notifMeta.msg(order.orderId), order.orderId);
+      
+      // Real-time socket notification
+      notifyOrderStatusChange(order.user.toString(), {
+        orderId: order.orderId,
+        orderStatus: status,
+        statusHistory: order.statusHistory,
+      });
     }
 
     return success(res, 200, "Order status updated successfully", order);
@@ -1229,6 +1250,14 @@ export const cancelOrder = async (req, res) => {
       STATUS_NOTIFICATIONS["Cancelled"].msg(order.orderId),
       order.orderId
     );
+
+    // ── Real-time socket notification ─────────────────────────────────────────
+    notifyOrderCancellation(order.user.toString(), {
+      orderId: order.orderId,
+      cancellationReason: order.cancellationReason,
+      refundAmount: order.paymentStatus === "Paid" ? order.totalAmount : 0,
+      refundStatus: order.paymentStatus === "Paid" ? "Processing" : "N/A",
+    });
 
     return success(res, 200, "Order cancelled successfully", order);
   } catch (error) {

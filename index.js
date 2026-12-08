@@ -1,8 +1,10 @@
 import express from "express";
+import { createServer } from "http";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import cors from "cors";
 import { initFirebase } from "./config/firebase.js";
+import { initSocketServer } from "./socket/socketServer.js";
 import authRoutes         from "./router/authRoutes.js";
 import uploadRoutes       from "./router/uploadRoutes.js";
 import homeSliderRoutes   from "./router/homeSliderRoutes.js";
@@ -22,6 +24,7 @@ import { startCronJobs }  from "./utils/cronJobs.js";
 dotenv.config();
 
 const app = express();
+const httpServer = createServer(app);
 
 // CORS Configuration
 
@@ -109,9 +112,11 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/store-settings", storeSettingsRoutes);
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
+
+httpServer.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
   connectDB();
   startCronJobs();
   initFirebase();
+  initSocketServer(httpServer);
 });
