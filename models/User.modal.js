@@ -35,10 +35,14 @@ const walletTransactionSchema = new mongoose.Schema(
 
 const UserSchema = new mongoose.Schema(
   {
-    phone: { type: String, required: true },
+    phone: { type: String },
     otp:   { type: String },
     isNew: { type: Boolean, default: true, required: true },
     otpExpiration: { type: Date },
+
+    // Google OAuth
+    googleId:      { type: String, unique: true, sparse: true },
+    profileImage:  { type: String },
 
     name:       { type: String },
     gender:     { type: String },

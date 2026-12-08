@@ -13,6 +13,7 @@ import {
   updateUserById,
   updateUserRole,
   verifyOtp,
+  googleSignIn,
 } from "../controllers/authController.js";
 import {
   authorizeUserType,
@@ -26,6 +27,9 @@ const routes = Router();
 routes.route("/registerOrLogin").post(registerOrLogin);
 routes.route("/verifyOtp").post(verifyOtp);
 routes.route("/resendOtp").post(resendOtp);
+
+// Google Sign-In
+routes.route("/google-signin").post(googleSignIn);
 
 routes.route("/profile").get(verifyJWT, getProfile);
 

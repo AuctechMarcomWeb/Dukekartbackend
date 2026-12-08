@@ -7,6 +7,7 @@ import { generateOTP } from "../utils/generateOTP.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import { sendWhatsappOTP } from "../utils/sendOTP.js";
+import { OAuth2Client } from 'google-auth-library';
 
 const OTP_EXPIRATION_TIME = 5 * 60 * 1000;
 
@@ -595,6 +596,95 @@ const updateUserRole = asyncHandler(async (req, res) => {
     );
 });
 
+// Google Sign-In
+const googleSignIn = asyncHandler(async (req, res) => {
+  const { idToken } = req.body;
+
+  if (!idToken) {
+    return res
+      .status(400)
+      .json(new apiResponse(400, null, "Google ID token is required"));
+  }
+
+  try {
+    // Verify Google ID token
+    const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+    const ticket = await client.verifyIdToken({
+      idToken,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+    const { sub: googleId, email, name, picture } = payload;
+
+    // Check if user exists by email or googleId
+    let user = await User.findOne({ 
+      $or: [{ email }, { googleId }] 
+    });
+
+    if (user) {
+      // Update existing user with Google info if not already set
+      if (!user.googleId) {
+        user.googleId = googleId;
+      }
+      if (!user.name) {
+        user.name = name;
+      }
+      if (!user.email) {
+        user.email = email;
+      }
+      if (!user.profileImage) {
+        user.profileImage = picture;
+      }
+      user.isNew = false;
+      await user.save();
+    } else {
+      // Create new user
+      user = new User({
+        googleId,
+        email,
+        name,
+        profileImage: picture,
+        isNew: true,
+        role: 'User',
+      });
+      await user.save();
+    }
+
+    // Generate auth token
+    const token = user.generateAuthToken();
+
+    const userDetails = {
+      _id: user._id,
+      phone: user.phone,
+      name: user.name,
+      email: user.email,
+      gender: user.gender,
+      role: user.role,
+      isNew: user.isNew,
+      profileImage: user.profileImage,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+      authToken: token,
+    };
+
+    res
+      .status(200)
+      .json(
+        new apiResponse(
+          200,
+          userDetails,
+          user.isNew ? "Account created successfully" : "Login successful"
+        )
+      );
+  } catch (error) {
+    console.error("Google Sign-In Error:", error);
+    res
+      .status(401)
+      .json(new apiResponse(401, null, "Invalid Google token"));
+  }
+});
+
 
 export {
   registerOrLogin,
@@ -610,4 +700,5 @@ export {
   resetPassword,
   deleteUser,
   createPassword,
+  googleSignIn,
 };
