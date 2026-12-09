@@ -26,6 +26,18 @@ dotenv.config();
 const app = express();
 const httpServer = createServer(app);
 
+// Performance logging middleware
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+    if (duration > 1000) { // Log slow requests (>1 second)
+      console.log(`⚠️  SLOW REQUEST: ${req.method} ${req.path} - ${duration}ms`);
+    }
+  });
+  next();
+});
+
 // CORS Configuration
 
 // ARV-backend/index.js
@@ -93,6 +105,40 @@ app.use(
 // app.use(express.json());
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
+
+// ── Simple in-memory cache for frequently accessed data ──────────────────────
+const cache = new Map();
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+app.use((req, res, next) => {
+  // Only cache GET requests
+  if (req.method !== 'GET') return next();
+  
+  const key = req.originalUrl;
+  const cached = cache.get(key);
+  
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+    console.log(`✅ Cache hit: ${key}`);
+    return res.json(cached.data);
+  }
+  
+  // Store original res.json
+  const originalJson = res.json.bind(res);
+  res.json = (data) => {
+    // Cache successful responses
+    if (res.statusCode === 200) {
+      cache.set(key, { data, timestamp: Date.now() });
+      // Limit cache size
+      if (cache.size > 100) {
+        const firstKey = cache.keys().next().value;
+        cache.delete(firstKey);
+      }
+    }
+    return originalJson(data);
+  };
+  
+  next();
+});
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 app.use("/api/auth",          authRoutes);

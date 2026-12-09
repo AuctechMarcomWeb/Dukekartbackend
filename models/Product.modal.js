@@ -160,6 +160,15 @@ const productSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// ── Indexes for better query performance ──────────────────────────────────────
+productSchema.index({ category: 1, isActive: 1 });        // List products by category
+productSchema.index({ status: 1 });                        // Filter by status
+productSchema.index({ isBestSeller: 1 });                  // Best sellers query
+productSchema.index({ isFlashSale: 1, flashSaleEndsAt: 1 }); // Flash sales query
+productSchema.index({ isTrending: 1 });                    // Trending products
+productSchema.index({ name: 'text', tags: 'text' });       // Text search
+productSchema.index({ createdAt: -1 });                    // Sort by newest
+
 // ── Pre-save: sync isActive ↔ status, auto-derive status from stock ───────────
 productSchema.pre("save", function (next) {
   if (this.isModified("status")) {
