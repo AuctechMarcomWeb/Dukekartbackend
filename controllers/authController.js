@@ -34,8 +34,8 @@ const registerOrLogin = asyncHandler(async (req, res) => {
   try {
     let user = await User.findOne({ phone });
 
-    // OTP generate (special case for test number)
-    const otp = phone === "1111111111" ? "123456" : generateOTP();
+    // OTP generate (special case for test numbers)
+    const otp = (phone === "1111111111" || phone === "9999999999") ? "123456" : generateOTP();
     const otpExpiration = new Date(Date.now() + OTP_EXPIRATION_TIME);
 
     await sendWhatsappOTP(phone, otp);

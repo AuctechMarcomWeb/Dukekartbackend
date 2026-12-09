@@ -64,6 +64,7 @@ app.use((req, res, next) => {
 const clientUrl = process.env.CLIENT_URL;
 
 const defaultCorsOrigins = [
+  // Local development
   "http://localhost:3000",
   "http://127.0.0.1:3000",
   "http://localhost:3001",
@@ -74,6 +75,11 @@ const defaultCorsOrigins = [
   "http://127.0.0.1:5174",
   "http://192.168.1.29:3000",
   "http://192.168.1.29:3001",
+  // Production URLs
+  "https://admin.dukekart.in",
+  "https://dukekart.in",
+  "https://www.dukekart.in",
+  "https://dukekart.netlify.app",
 ];
 
 const corsOrigin = (!clientUrl || clientUrl === "*")
